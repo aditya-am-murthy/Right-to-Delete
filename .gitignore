@@ -5,3 +5,6 @@ data/
 .env.*
 !.env.example
 wandb/
+
+# Python bytecode
+__pycache__/
