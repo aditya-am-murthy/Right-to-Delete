@@ -1,0 +1,6 @@
+docs/*
+# Local data and secrets (never commit)
+data/
+.env
+.env.*
+!.env.example

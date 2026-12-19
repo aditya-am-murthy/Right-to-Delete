@@ -1,0 +1,13 @@
+{
+  "type": "record",
+  "name": "DeletionRequest",
+  "namespace": "simfeed.privacy.v1",
+  "doc": "A request to delete all data for one user. Processed by the deletion DAG across layers A-F in docs/phase0-scope.md.",
+  "fields": [
+    {"name": "request_id", "type": "string", "doc": "Unique per request. Used as the audit key."},
+    {"name": "user_id", "type": "string", "doc": "Same pseudonymous ID as UserEvent.user_id."},
+    {"name": "requested_at", "type": {"type": "long", "logicalType": "timestamp-millis"}},
+    {"name": "source", "type": "string", "default": "simulated", "doc": "Where the request came from: simulated, or a test channel."},
+    {"name": "schema_version", "type": "int", "default": 1}
+  ]
+}

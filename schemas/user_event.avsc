@@ -1,0 +1,30 @@
+{
+  "type": "record",
+  "name": "UserEvent",
+  "namespace": "simfeed.events.v1",
+  "doc": "One user action in the simulated feed app. Contains no personal data beyond a pseudonymous user_id and coarse country. Changes must be additive (new fields with defaults).",
+  "fields": [
+    {"name": "event_id", "type": "string", "doc": "Globally unique (ULID or UUIDv7). Consumers deduplicate on this."},
+    {"name": "event_type", "type": {
+      "type": "enum",
+      "name": "EventType",
+      "symbols": ["IMPRESSION", "VIEW_END", "LIKE", "UNLIKE", "FOLLOW", "UNFOLLOW", "SHARE", "COMMENT", "REPORT"]
+    }},
+    {"name": "occurred_at", "type": {"type": "long", "logicalType": "timestamp-millis"}, "doc": "Event time: when the user acted."},
+    {"name": "ingested_at", "type": {"type": "long", "logicalType": "timestamp-millis"}, "doc": "When the pipeline received the event."},
+    {"name": "user_id", "type": "string", "doc": "Pseudonymous ID. Simulated: random UUID. Real data: HMAC-SHA256 of the source ID."},
+    {"name": "session_id", "type": "string"},
+    {"name": "item_id", "type": ["null", "string"], "default": null},
+    {"name": "creator_id", "type": ["null", "string"], "default": null, "doc": "Set for FOLLOW and UNFOLLOW."},
+    {"name": "dwell_ms", "type": ["null", "long"], "default": null, "doc": "Set for VIEW_END."},
+    {"name": "position_in_feed", "type": ["null", "int"], "default": null, "doc": "Set for IMPRESSION."},
+    {"name": "platform", "type": {
+      "type": "enum",
+      "name": "Platform",
+      "symbols": ["IOS", "ANDROID", "WEB", "SIMULATED"]
+    }, "default": "SIMULATED"},
+    {"name": "app_version", "type": "string", "default": "unknown"},
+    {"name": "country", "type": ["null", "string"], "default": null, "doc": "ISO 3166-1 alpha-2. Coarse location only. No IP addresses are stored."},
+    {"name": "schema_version", "type": "int", "default": 1}
+  ]
+}
