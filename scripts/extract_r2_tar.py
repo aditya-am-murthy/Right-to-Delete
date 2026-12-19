@@ -65,6 +65,29 @@ class CountingReader(io.RawIOBase):
         return n
 
 
+class ForwardOnlyReader(io.RawIOBase):
+    """Exposes a forward-only stream (such as a tar member read from a gzip stream)
+    as a readable, non-seekable object. boto3 then uses its streaming upload path
+    instead of trying to seek on the stream."""
+
+    def __init__(self, raw) -> None:
+        self._raw = raw
+
+    def readable(self) -> bool:
+        return True
+
+    def seekable(self) -> bool:
+        return False
+
+    def readinto(self, buffer) -> int:
+        chunk = self._raw.read(len(buffer))
+        if not chunk:
+            return 0
+        n = len(chunk)
+        buffer[:n] = chunk
+        return n
+
+
 class WandbProgress:
     """Logs extract progress to a W&B run that can be opened on a phone."""
 
@@ -258,7 +281,9 @@ def main(argv: list[str] | None = None) -> int:
 
         def upload(name: str, fileobj, size: int) -> None:
             key = f"{args.dst_prefix.rstrip('/')}/{name}"
-            client.upload_fileobj(fileobj, bucket, key)
+            # Tar members come from a forward-only gzip stream, so wrap them as non-seekable.
+            stream = io.BufferedReader(ForwardOnlyReader(fileobj))
+            client.upload_fileobj(stream, bucket, key)
             # Verify the uploaded size matches the archive entry.
             remote_size = client.head_object(Bucket=bucket, Key=key)["ContentLength"]
             if remote_size != size:
